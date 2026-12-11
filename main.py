@@ -28,7 +28,7 @@ def director_and_writer(topic):
     """
 
     response = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        model="openai/gpt-oss-120b",
         messages=[
             {"role": "system", "content": "Kamu adalah sutradara dan penulis naskah video pendek profesional. Selalu keluarkan JSON valid sesuai skema yang diminta."},
             {"role": "user", "content": prompt}
