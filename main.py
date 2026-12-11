@@ -44,19 +44,37 @@ def generate_image(scene_num, visual_prompt, style):
     print(f"[Character Designer & Animator] Membuat visual adegan {scene_num}...")
     full_prompt = f"{style}, {visual_prompt}, no text, no watermark"
     encoded_prompt = urllib.parse.quote(full_prompt)
-    url = f"https://image.pollinations.ai/prompt/{encoded_prompt}?width=720&height=1280&nologo=true&seed={scene_num * 42}"
-
     img_path = f"scene_{scene_num}.jpg"
-    for attempt in range(3):
+
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+    }
+    models = ["flux", "turbo"]
+
+    for attempt in range(6):
+        chosen_model = models[attempt % len(models)]
+        seed = (scene_num * 42) + attempt
+        url = f"https://image.pollinations.ai/prompt/{encoded_prompt}?width=720&height=1280&model={chosen_model}&nologo=true&seed={seed}"
         try:
-            res = requests.get(url, timeout=60)
+            res = requests.get(url, headers=headers, timeout=90)
             if res.status_code == 200 and len(res.content) > 5000:
                 with open(img_path, "wb") as f:
                     f.write(res.content)
+                time.sleep(4)
                 return img_path
+            else:
+                print(f"Percobaan {attempt+1} ({chosen_model}) adegan {scene_num} gagal: status {res.status_code}, ukuran {len(res.content)}")
         except Exception as e:
-            print(f"Percobaan {attempt+1} gambar {scene_num} gagal: {e}")
-        time.sleep(3)
+            print(f"Percobaan {attempt+1} ({chosen_model}) adegan {scene_num} eror: {e}")
+        time.sleep(5 + (attempt * 3))
+
+    prev_img = f"scene_{scene_num - 1}.jpg"
+    if scene_num > 1 and os.path.exists(prev_img):
+        print(f"[Peringatan] Menggunakan gambar adegan {scene_num - 1} sebagai cadangan untuk adegan {scene_num}.")
+        with open(prev_img, "rb") as src, open(img_path, "wb") as dst:
+            dst.write(src.read())
+        return img_path
+
     raise RuntimeError(f"Gagal mengunduh gambar untuk adegan {scene_num}")
 
 # --- AGEN 5: VOICE ACTOR & SUBTITLE GENERATOR ---
