@@ -4,15 +4,15 @@ on:
   workflow_dispatch:
     inputs:
       topic:
-        description: 'Topik atau judul cerita video'
+        description: 'Topik Video'
         required: true
-        default: 'Misteri legenda Sangkuriang dan Gunung Tangkuban Perahu'
+        default: 'Alasan ilmiah kenapa bau hujan atau petrichor sangat menenangkan'
       style:
-        description: 'Gaya visual & deskripsi karakter tetap (Bahasa Inggris)'
+        description: 'Gaya Visual (dalam Bahasa Inggris)'
         required: true
-        default: '2D dark folklore illustration, cinematic lighting, moody atmosphere, highly detailed, vertical 9:16'
+        default: 'Vintage scientific botanical illustration on aged cream paper, fine crosshatching, vertical 9:16'
       voice:
-        description: 'Suara narator (id-ID-ArdiNeural untuk pria, id-ID-GadisNeural untuk wanita)'
+        description: 'Suara Narator (Edge-TTS)'
         required: true
         default: 'id-ID-ArdiNeural'
 
@@ -24,20 +24,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Python
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Install FFmpeg & Dependencies
+      - name: Install FFmpeg and Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
           pip install -r requirements.txt
 
-      - name: Run 6 AI Agents
+      - name: Generate AI Video (6 Agents)
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           INPUT_TOPIC: ${{ github.event.inputs.topic }}
           INPUT_STYLE: ${{ github.event.inputs.style }}
           INPUT_VOICE: ${{ github.event.inputs.voice }}
@@ -46,5 +46,5 @@ jobs:
       - name: Upload Final Video (Publisher)
         uses: actions/upload-artifact@v4
         with:
-          name: hasil-video-ai
+          name: final-short-video
           path: final_video.mp4
